@@ -512,7 +512,12 @@ c checks that the first equilibrium exists
           call get_flux_contours(x_cont, y_cont)
           spsi = dabs((psi_eq_xx(n) - psi_eq_xx(1))/(psval(n) - psval(1)))
           fpol_xx(n) = bt0_dir*(rs0/100.d0)*f(n+1)/10.d0
-          call eq_profiles_1d(n, m, npo, x_cont, y_cont, spsi,
+          psin95 = 0.95d0
+          if (ksepa .eq. 1 .and. pbound .ne. pmag) then
+            sep_frac = (psep - pmag)/(pbound - pmag)
+            if (sep_frac .gt. 1.d0) psin95 = dmin1(0.95d0*sep_frac, 1.d0)
+          end if
+          call eq_profiles_1d(n, m, npo, x_cont, y_cont, spsi, psin95,
      *      psi_eq_xx, pptab_xx, fptab_xx,
      *      press_xx, fpol_xx, q_xx, phi_xx, a_xx, tok1_xx,
      *      volume_1d_xx, area_1d_xx, surface_1d_xx, q_axis_eq, q_95_eq)
@@ -2214,8 +2219,9 @@ c
 !> j_tor = <j_phi/R>/<1/R> = 2 pi (p' + FF' <1/R2>/mu0)/<1/R> with p', FF'
 !> as written, averages weighted with R dl/|grad psi|.
 !> psi in Wb; r_cont, z_cont in cm, surface 1 = axis, surface n = boundary;
-!> spsi converts DINA psi units to Wb (boxd gives the gradient per cm).
-      subroutine eq_profiles_1d(n, n_rays, ld, r_cont, z_cont, spsi,
+!> spsi converts DINA psi units to Wb (boxd gives the gradient per cm);
+!> q_95 is q at psi_norm = psin95 (psi normalised to the boundary).
+      subroutine eq_profiles_1d(n, n_rays, ld, r_cont, z_cont, spsi, psin95,
      *  psi, dpressure_dpsi, f_df_dpsi,
      *  pressure, f, q, phi, rho_tor_norm, j_tor,
      *  volume, area, surface, q_axis, q_95)
@@ -2231,7 +2237,6 @@ c
 
       if (n .lt. 4) return
       cm = 1.d-2
-      psin95 = 0.95d0
       pi = 4.d0*datan(1.d0)
       rmu0 = 4.d-7*pi
 

@@ -1089,6 +1089,9 @@ equilibrium%time(CurTimeStep) = tt
         ! Plasma boundary
         equilibrium%time_slice(CurTimeStep)%boundary%type = ksepa ! 0 is limiter, 1 is diverted
         equilibrium%time_slice(CurTimeStep)%boundary%psi = psi_bnd ![Wb]
+        if (ksepa.eq.1 .and. psi_sep.ne.psi_ax) then
+          equilibrium%time_slice(CurTimeStep)%boundary%psi_norm = (psi_bnd - psi_ax)/(psi_sep - psi_ax)
+        end if
         equilibrium%time_slice(CurTimeStep)%boundary%geometric_axis%r = wr_imas(3)
         !equilibrium%time_slice(CurTimeStep)%boundary%geometric_axis%z = wr_imas()
         equilibrium%time_slice(CurTimeStep)%boundary%minor_radius = wr_imas(4)
