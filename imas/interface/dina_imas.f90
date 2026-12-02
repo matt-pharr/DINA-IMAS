@@ -99,7 +99,7 @@ real(ids_real) ::time_eq_c
 
     
 real(ids_real) :: tpl = 1000.d0, tt = 0.d0
-real(ids_real) :: psi_ax,psi_bnd,psi_sep,psi_sep2,psi_ext
+real(ids_real) :: psi_ax,psi_bnd,psi_sep,psi_sep2,psi_ext,psi_ref
 real(ids_real) :: rs0 = 1.d0, bt0 = 1.d0
 real(ids_real) :: betap = 0.d0, betat = 0.d0, betan = 0.d0
 real(ids_real) :: tene, teit_98
@@ -1190,6 +1190,16 @@ equilibrium%time(CurTimeStep) = tt
 
 
     equilibrium%time_slice(CurTimeStep)%profiles_1d%psi(1:n) = psi_eq(1:n)
+    if (ksepa.eq.1 .and. psi_sep.ne.psi_ax) then
+      psi_ref = psi_sep
+    else
+      psi_ref = psi_bnd
+    end if
+    if (psi_ref.ne.psi_ax) then
+      allocate(equilibrium%time_slice(CurTimeStep)%profiles_1d%psi_norm(n))
+      equilibrium%time_slice(CurTimeStep)%profiles_1d%psi_norm(1:n) = &
+        (psi_eq(1:n) - psi_ax)/(psi_ref - psi_ax)
+    end if
 
     equilibrium%time_slice(CurTimeStep)%profiles_1d%pressure(1:n) = press(1:n) ![Pa]
 
